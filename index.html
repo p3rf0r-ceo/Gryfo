@@ -2807,6 +2807,16 @@ async function activateProKey(){
   usedStore[scope][parsed.code] = { usedAt: Date.now(), plan: parsed.kind };
   saveUsedKeysStore(usedStore);
 
+  // одноразовость проверяет сервер
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const fail = t => { msg.innerHTML = `<span style="color:var(--red)">${t}</span>`; };
+  if(!tg || !tg.initData) return fail("Активировать ключ можно только в Gryfo, открытом из бота.");
+  try{
+    const r = await fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"application/json","X-Init-Data":tg.initData}, body:JSON.stringify({serial: parsed.code.split("-")[2]})});
+    if(r.status === 409) return fail("Этот ключ уже использован");
+    if(!r.ok) return fail("Не удалось проверить ключ, ошибка " + r.status);
+  }catch(_){ return fail("Нет связи с сервером, попробуй ещё раз"); }
+
   // Если текущая подписка ещё не истекла, продлеваем от даты окончания, иначе от текущего момента
   const baseTime = (S.pro && S.pro.active && S.pro.until && S.pro.until > Date.now()) ? S.pro.until : Date.now();
   const newUntil = addMonthsExact(baseTime, parsed.months);
