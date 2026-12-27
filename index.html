@@ -2984,7 +2984,17 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent)!imp
 const SYNC_URL = "https://gryfo-sync.buyanov-aleksey2009.workers.dev";
 (async () => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  if(!SYNC_URL || !tg || !tg.initData || !S.user || !S.user.loggedIn) return;
+  // строка статуса в настройках
+  const row = document.createElement("div");
+  row.className = "set-row"; row.innerHTML = "<span>Облако</span><b></b>";
+  const title = document.querySelector(".set-card h3");
+  if(title) title.after(row);
+  const status = t => { row.querySelector("b").textContent = t; };
+  if(!SYNC_URL) return status("выключено");
+  if(!tg || !tg.initData) return status("открой из бота");
+  status("войди в аккаунт");
+  while(!S.user || !S.user.loggedIn) await new Promise(r => setTimeout(r, 1000));
+  status("подключаюсь…");
   const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
   const set = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
   const call = async (method, body) => {
@@ -2996,6 +3006,7 @@ const SYNC_URL = "https://gryfo-sync.buyanov-aleksey2009.workers.dev";
     const data = {...S}; delete data.user;
     const res = await call("PUT", JSON.stringify(data));
     set("gryfo_sync_at", res.updated); set("gryfo_dirty", "");
+    status("сохранено ✓");
   };
   try{
     const remote = await call("GET");
@@ -3006,14 +3017,16 @@ const SYNC_URL = "https://gryfo-sync.buyanov-aleksey2009.workers.dev";
       location.reload(); return;
     }
     if(!remote.data || get("gryfo_dirty")) await push();
+    status("сохранено ✓");
     let timer;
     const local = save;
     window.save = (...a) => {
       local(...a); set("gryfo_dirty", "1");
-      clearTimeout(timer); timer = setTimeout(() => push().catch(() => {}), 2500);
+      clearTimeout(timer); timer = setTimeout(() => push().catch(e => status("ошибка " + e.message)), 2500);
     };
   }catch(e){
-    triggerAlert("☁️ Облако недоступно, данные сохраняются на телефоне");
+    status("ошибка " + e.message);
+    triggerAlert("☁️ Облако: ошибка " + e.message);
     const local = save;
     window.save = (...a) => { local(...a); set("gryfo_dirty", "1"); };
   }
