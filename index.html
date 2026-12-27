@@ -1017,6 +1017,7 @@ body:has(#aiUserInput:focus) #weightHint{display:none!important}
       <li>✅ <b>Премиальные скины</b> (Fire, Cyber) и бейдж PRO в шапке</li>
       <li>✅ <b>Замена упражнения</b> и подсказки по рабочему весу</li>
       <li>✅ <b>Замеры тела</b> и свои упражнения в базе</li>
+      <li>✅ <b>График веса</b>, калькулятор блинов и разминка, личные рекорды</li>
     </ul>
 
     <div class="pro-plan-grid">
@@ -2988,6 +2989,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent)!imp
 .s-dot{border-radius:16px!important}
 .onb,#authOverlay{background:radial-gradient(circle at 80% 0,#4a1426,transparent 55%),#08070b!important}
 .ex-tile:before{filter:hue-rotate(-75deg)}
+header #wakeBtn,header [onclick="cycleTheme()"],.hud #wakeBtn,.hud [onclick="cycleTheme()"]{display:none!important}
 </style>
 <script>
 // Облачное сохранение. Пустой адрес = выключено.
@@ -3042,5 +3044,30 @@ const SYNC_URL = "https://gryfo-sync.buyanov-aleksey2009.workers.dev";
   }
 })();
 </script>
+<script>
+(() => {
+  // в бесплатной версии блок заменяется кнопкой PRO
+  const lock = (el, text) => {
+    if(!el) return;
+    el.classList.add("pro-only");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pro-lock"; b.textContent = "🔒 " + text + " в Gryfo PRO";
+    b.onclick = () => openSheet("proSheet");
+    el.before(b);
+  };
+  lock(document.getElementById("wStats"), "График веса");
+  const cv = document.getElementById("wCanvas"); if(cv) cv.classList.add("pro-only");
+  lock(document.getElementById("plW")?.closest(".bento"), "Блины и разминка");
+  lock(document.getElementById("prList"), "Личные рекорды");
+  // срок вышел: возвращаем бесплатный цвет оформления
+  const expire = () => { if(!isPro() && S.theme && S.theme !== "lime"){ S.theme = "lime"; applyTheme(); save(); } };
+  expire(); setInterval(expire, 60000);
+})();
+</script>
+<style>.pro-lock{display:none;width:100%;padding:18px;margin:6px 0;border-radius:18px;border:1px dashed var(--accent);background:none;color:var(--accent);font-weight:800}
+body.free .pro-only{display:none!important}
+body.free .pro-lock{display:block}
+.lab-sec.pro-only{display:none}
+body.free #p-lab .pro-lock:has(+ .lab-sec:not(.on)){display:none}</style>
 </body>
 </html>
