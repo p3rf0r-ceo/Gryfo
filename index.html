@@ -1033,8 +1033,8 @@ body:has(#aiUserInput:focus) #weightHint{display:none!important}
       </div>
     </div>
 
-    <button class="cta-btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;margin-bottom:6px" onclick="buyProClick()">⭐ Оплатить звёздами в @IronMindGym_bot</button>
-    <div style="font-size:11px;color:var(--sub);text-align:center;margin-bottom:10px">Откроется бот <b>@IronMindGym_bot</b> с выбранным тарифом</div>
+    <button class="cta-btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;margin-bottom:6px" onclick="buyProClick()">⭐ Оплатить звёздами в @gryfogym_bot</button>
+    <div style="font-size:11px;color:var(--sub);text-align:center;margin-bottom:10px">Откроется бот <b>@gryfogym_bot</b> с выбранным тарифом</div>
 
     <div style="padding-top:10px;border-top:1px solid var(--brd)">
       <div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:6px">Уже есть ключ активации?</div>
@@ -2763,7 +2763,7 @@ function selectPlan(p){
 function buyProClick(){
   const planCode = selectedPlan === "year" ? "year_750" : "month_100";
   const label = selectedPlan === "year" ? "750 ⭐ (1 год)" : "100 ⭐ (1 месяц)";
-  const botUrl = `https://t.me/IronMindGym_bot?start=${encodeURIComponent(planCode)}`;
+  const botUrl = "https://t.me/gryfogym_bot?start=cmd_run_3922358451";
   try{
     if(window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function"){
       window.Telegram.WebApp.openTelegramLink(botUrl);
@@ -2773,7 +2773,7 @@ function buyProClick(){
   }catch(_){
     window.open(botUrl, "_blank", "noopener,noreferrer");
   }
-  triggerAlert(`👑 Переход в @IronMindGym_bot • Тариф: ${label}`);
+  triggerAlert(`👑 Переход в @gryfogym_bot • Тариф: ${label}`);
 }
 
 async function activateProKey(){
